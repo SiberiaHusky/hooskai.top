@@ -1,0 +1,174 @@
+/* HOOSKAI player only; the shared site.css remains byte-identical to Sklad’s. */
+body.radio-ready{padding-block-end:56px}
+.radio{
+ --radio-paper:#eee5cc;--radio-ink:#172f2c;--radio-accent:#e6b659;
+ position:fixed;z-index:18;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;
+ color:var(--radio-paper);font:600 13px/1.3 var(--mono);width:max-content;text-align:left;text-shadow:none;
+}
+html.flight-menu-open .radio{visibility:hidden}
+.radio button{border:1px solid #eee5cc7b;border-radius:0;background:transparent;color:inherit;min-height:34px;padding:4px 8px;font:inherit}
+.radio button:hover:not(:disabled),.radio button:focus-visible{background:var(--radio-paper);color:var(--radio-ink)}
+.radio button:disabled{opacity:.42;cursor:default}
+.radio-dock{
+ display:grid;grid-template-columns:auto 39px;background:var(--radio-ink);
+ border:1px solid #efe4c691;box-shadow:0 5px 0 #172f2c45;align-items:stretch;min-height:40px
+}
+.radio-dock button{border:0}
+.radio-dock .radio-open{display:flex;align-items:center;gap:9px;padding:8px 12px;font-weight:750}
+.radio-dock .radio-quick{border-inline-start:1px solid #eee5cc65}
+.radio-signal{display:flex;gap:2px;align-items:end;width:13px;height:13px;color:var(--radio-accent)}
+.radio-signal i{display:block;background:currentColor;width:3px;height:43%;transform-origin:bottom}
+.radio-signal i:nth-child(2){height:68%}.radio-signal i:nth-child(3){height:95%}
+.radio-playing .radio-signal i{animation:radio-bars .7s ease-in-out infinite alternate}
+.radio-playing .radio-signal i:nth-child(2){animation-delay:-.24s}.radio-playing .radio-signal i:nth-child(3){animation-delay:-.53s}
+@keyframes radio-bars{to{transform:scaleY(.29)}}
+.radio-panel{
+ position:absolute;right:0;bottom:calc(100% + 9px);width:min(345px,calc(100vw - 44px));max-height:min(67dvh,560px);overflow:auto;
+ overscroll-behavior:contain;background:#203b36;border:1px solid #efe4c68a;border-top:4px solid #b98937;
+ box-shadow:6px 8px 0 #172f2c42;padding:12px;animation:radio-dock-in .26s ease-out both;
+}
+@keyframes radio-dock-in{from{translate:0 8px;opacity:.42}to{translate:none;opacity:1}}
+.radio-kicker{display:flex;justify-content:space-between;align-items:center;color:var(--radio-accent);letter-spacing:.12em;font-size:10px}
+.radio button.radio-close{min-height:32px;width:34px;font-size:20px;line-height:1;padding:0;color:var(--radio-paper)}
+.radio button.radio-close:hover{color:var(--radio-ink)}
+.radio-now{display:grid;grid-template-columns:49px minmax(0,1fr);gap:11px;align-items:center;padding:9px 0}
+.radio-dial{width:49px;aspect-ratio:1;border:1px solid #e7b85d80;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#122925 0 3px,#52614c 4px 5px)}
+.radio-dial i{width:17px;aspect-ratio:1;border:1px solid var(--radio-paper);border-radius:50%;background:conic-gradient(var(--radio-accent) 0 35%,#a33222 35% 65%,#5d9888 65%);position:relative}
+.radio-dial i::after{content:"";width:4px;height:4px;position:absolute;top:5px;left:5px;background:var(--radio-paper);border-radius:50%}
+.radio-playing .radio-dial i{animation:radio-spin 4s linear infinite}
+@keyframes radio-spin{to{transform:rotate(1turn)}}
+.radio-meta h2,.radio-queue h3{margin:0 0 3px;font:730 10px/1.3 var(--mono);color:var(--radio-accent);letter-spacing:.09em;text-transform:uppercase}
+.radio-meta p{margin:1px 0;overflow-wrap:anywhere}
+.radio-meta .radio-track{font-size:15px;font-weight:800}
+.radio-meta .radio-artist{font-size:11px;color:#dfd5b8}
+.radio-time{display:grid;grid-template-columns:37px minmax(0,1fr) 37px;align-items:center;gap:6px;font-size:11px}
+.radio-length{text-align:right}
+.radio-controls{display:grid;grid-template-columns:39px 45px 39px 39px minmax(0,1fr);gap:5px;align-items:center;margin-top:5px}
+.radio-controls .radio-main{background:var(--radio-accent);color:#172f2c;font-size:16px}
+.radio-vol-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;margin-left:6px;font-size:10px}
+.radio-status{margin:6px 0;font-size:11px;color:#f2d19a}
+.radio-status:empty{display:none}
+.radio-queue{border-top:1px solid #efe4c64c;margin-top:11px;padding-top:9px}
+.radio-list{margin:5px 0 0;padding:0;max-height:112px;overflow:auto;list-style:none}
+.radio-list button{display:grid;grid-template-columns:2ch minmax(0,1fr);gap:9px;text-align:left;width:100%;border:0;border-bottom:1px solid #eee5cc28;overflow-wrap:anywhere}
+.radio-list button[aria-current="true"]{color:#172f2c;background:#e5c380}
+.radio-empty{padding:6px 0;color:#e1d6ba}
+.radio-foot{margin-top:8px;text-align:right}
+.radio-foot .radio-local{min-height:29px;font-size:11px}
+.motion-off .radio *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.radio *{animation:none!important}}
+@media(max-width:400px){.radio-controls{grid-template-columns:35px 42px 35px 35px minmax(0,1fr)}}
+@media(max-width:300px){.radio-vol-wrap{grid-column:1/-1;margin-inline:0}}
+
+/* APlayer shares the site ink and paper palette. */
+.radio-sources{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0 9px}
+.radio-sources button[aria-pressed="true"]{background:var(--radio-accent);color:var(--radio-ink)}
+.radio-provider-intro{padding:3px 0 8px}
+.radio-provider-intro .micro{color:var(--radio-accent);font-size:9px}
+.radio-provider-intro h3{font:800 16px/1.3 var(--heavy);margin:3px 0 0}
+.radio-provider-player meting-js{display:block}
+.radio-provider-player .aplayer{
+ margin:0;background:#eee5cc;color:#172f2c;box-shadow:none;border-radius:0;
+ text-shadow:none;font-family:system-ui,"Microsoft YaHei",sans-serif;
+}
+.radio-provider-player .aplayer .aplayer-info{border-bottom-color:#172f2c38}
+.radio-provider-player .aplayer .aplayer-list ol li{border-top-color:#172f2c26}
+.radio-provider-player .aplayer .aplayer-list ol li:hover,
+.radio-provider-player .aplayer .aplayer-list ol li.aplayer-list-light{background:#e2d1ad}
+.radio-provider-player .aplayer .aplayer-list ol li .aplayer-list-author{color:#56524a}
+.radio-provider-player .aplayer .aplayer-info .aplayer-music .aplayer-author{color:#56524a}
+.radio-provider-player .aplayer .aplayer-list ol li .aplayer-list-index{color:#56524a}
+.radio-provider-status{font-size:11px;margin:5px 0}
+.radio-provider-status:empty{display:none}
+.radio-provider-note{padding-top:7px;color:#eee5cc;font:500 11px/1.4 var(--mono)}
+.radio-provider-note p{margin:0 0 5px}
+.radio-provider-link{display:inline-block;font-weight:750;text-underline-offset:3px;color:var(--radio-accent);padding:3px 0}
+.radio-dock :is(.radio-quick,.radio-provider-quick){border-inline-start:1px solid #eee5cc65}
+.radio-panel:has(.radio-provider:not([hidden])){width:min(394px,calc(100vw - 44px))}
+
+/* Small, local Remix Icon sprite. */
+.ri-sprite{position:absolute;inset:0 auto auto 0;pointer-events:none}
+.ri-icon{display:inline-block;flex:0 0 auto;width:1.12em;height:1.12em;fill:currentColor;vertical-align:-.15em}
+.language .ri-icon,.motion .ri-icon,.menu-toggle .ri-icon,.menu-close .ri-icon{margin-inline-end:.35em}
+.menu-toggle .ri-icon,.menu-close .ri-icon{width:1.3em;height:1.3em}
+.replay .ri-icon,.demo-replay .ri-icon,.icon-link .ri-icon{margin-inline-end:.32em}
+.radio-open>.ri-icon{width:17px;height:17px;color:var(--radio-accent)}
+.radio-open:is(:hover,:focus-visible)>.ri-icon{color:var(--radio-ink)}
+.radio button:is(.radio-quick,.radio-provider-quick,.radio-close,.radio-main,.radio-prev,.radio-next,.radio-repeat){
+ display:grid;place-items:center;justify-self:stretch
+}
+.radio button:is(.radio-quick,.radio-provider-quick,.radio-close,.radio-main,.radio-prev,.radio-next,.radio-repeat)>.ri-icon{width:17px;height:17px}
+.radio-kicker h2{margin:0;color:var(--radio-paper);font:800 13px/1.2 var(--mono);letter-spacing:.08em}
+.radio-kicker h2 .ri-icon,.radio-provider-link .ri-icon,.radio-local .ri-icon{margin-inline-end:.35em}
+.radio-provider-link .ri-icon{margin-inline-start:.3em}
+.radio-meta h3{margin:0;font:730 10px/1.3 var(--mono);color:var(--radio-accent);letter-spacing:.09em;text-transform:uppercase}
+.radio-dock-copy{display:grid;gap:2px;text-align:left}
+.radio-dock-current{display:block;max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;opacity:.76}
+.radio-playing .radio-open>.ri-icon{animation:radio-receive 1.8s ease-in-out infinite alternate}
+@keyframes radio-receive{to{opacity:.56}}
+
+/* APlayer engine, site-designed controls. Keep the engine in the DOM but out of the tab order. */
+.radio-provider-player{display:none}
+.radio-panel:has(.radio-provider:not([hidden])){padding:14px;background:#1d3633}
+.radio-provider-intro{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;justify-content:space-between;
+ padding:6px 0;border-bottom:1px solid #eee5cc26
+}
+.radio-provider-intro h3{font:650 11px/1.25 var(--mono);margin:0;color:#eadfc4}
+.radio-provider-now{
+ display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0 9px
+}
+.radio-provider-art{
+ display:grid;place-items:center;position:relative;width:76px;aspect-ratio:1;overflow:hidden;
+ border:1px solid #edd4a575;background:repeating-radial-gradient(circle,#192d2a 0 6px,#37574c 7px 8px,#213832 9px 12px);
+ color:#eac168
+}
+.radio-provider-art>.ri-icon{width:30px;height:30px;filter:drop-shadow(0 1px 3px #102925)}
+.radio-provider-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.radio-provider-meta{min-width:0}
+.radio-provider-track{margin:0;color:var(--radio-paper);font:850 clamp(17px,5vw,24px)/1.16 system-ui,sans-serif;overflow-wrap:anywhere}
+.radio-provider-artist{margin:5px 0 0;color:#ded0b0;line-height:1.27;overflow-wrap:anywhere}
+.radio-provider-timeline{margin-top:4px}
+.radio-provider-timeline div{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;font-size:10px;color:#dfd0b0;font-variant-numeric:tabular-nums}
+.radio-provider-controls{display:grid;grid-template-columns:1fr 36px 50px 36px 1fr;align-items:center;gap:6px;justify-items:center;margin:8px 0 5px}
+.radio-provider-controls .radio-provider-list-toggle{justify-self:start}
+.radio-provider-controls .radio-repeat{justify-self:end}
+.radio-provider-controls button,.radio-provider-level button{
+ display:grid;place-items:center;width:36px;min-height:36px;border:0;background:transparent;padding:0
+}
+.radio-provider-controls button>.ri-icon,.radio-provider-level button>.ri-icon{width:20px;height:20px}
+.radio-provider-controls button[aria-expanded="true"],.radio-provider-level button[aria-pressed="true"]{color:var(--radio-accent);background:#132a26}
+.radio button.radio-repeat[aria-pressed="true"]{color:var(--radio-ink);background:var(--radio-accent);border-color:var(--radio-accent)}
+.radio button.radio-repeat:focus-visible{outline:2px solid var(--radio-paper);outline-offset:2px}
+.radio-provider-controls button.radio-provider-play{
+ color:#172f2c;background:var(--radio-accent);border:1px solid #f4d794;border-radius:50%;width:45px;min-height:45px
+}
+.radio-provider-controls button.radio-provider-play .ri-icon{width:23px;height:23px}
+.radio-provider-search{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:7px;border:1px solid #eee5cc65;padding:4px 7px}
+.radio-provider-search .ri-icon{color:var(--radio-accent)}
+.radio-provider-search input{width:100%;min-width:0;font:inherit;border:0;background:transparent;color:var(--radio-paper);padding:4px 1px}
+.radio-provider-search input::placeholder{color:#e0d3b58e}
+.radio-provider-tracks{padding:0;margin:5px 0;list-style:none;max-height:min(142px,23dvh);overflow:auto}
+.radio-provider-tracks button{
+ display:grid;grid-template-columns:minmax(20px,2.8ch) minmax(0,1fr) minmax(25%,.62fr);gap:7px;width:100%;border:0;
+ text-align:left;border-bottom:1px solid #eee5cc25;align-items:center;font-size:11px;min-height:33px
+}
+.radio-provider-tracks button[aria-current="true"]{color:#172f2c;background:#e5c380}
+.radio-song-title,.radio-song-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radio-song-index,.radio-song-artist{opacity:.74}
+.radio-provider-empty{margin:5px 0;color:#dfd0b0}
+.radio-provider-note{border-top:1px solid #e9c68345;margin-top:7px}
+@media(max-width:380px){
+ .radio-provider-now{grid-template-columns:61px minmax(0,1fr);gap:10px}
+ .radio-provider-art{width:61px}.radio-panel:has(.radio-provider:not([hidden])){padding:11px}
+}
+.radio-provider-level{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding-bottom:5px}
+.radio-provider-level button{width:30px;min-height:28px}
+.radio-provider-volume{
+ display:grid;grid-template-columns:auto minmax(0,90px);gap:7px;justify-content:end;align-items:center;
+ color:#e5d3b1;font-size:10px;
+}
+.radio-provider-volume input{max-width:90px}
+.radio-provider-more{
+ display:block;width:100%;min-height:28px!important;text-align:center;font-size:11px!important;
+}

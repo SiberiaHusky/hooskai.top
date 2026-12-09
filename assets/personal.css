@@ -1,0 +1,93 @@
+/* Archive framing for artwork supplied by the owner; no invented portrait. */
+.fursona-bay{
+ display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+ background:#e3d5ad;border:1px solid var(--rule);align-items:stretch
+}
+.fursona-copy{
+ padding:clamp(18px,4vw,53px);display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(146deg,#eddeba 0 78%,#ddcea5 78%);color:var(--ink)
+}
+.fursona-copy h2{margin:.12em 0 .24em;font-size:clamp(31px,5.7vw,76px);overflow-wrap:anywhere}
+.fursona-copy p:last-child{margin:0}
+.fursona-frame{margin:0;min-width:0;background:#203e39;color:#eee5cc}
+.fursona-top,.fursona-caption{
+ display:flex;gap:6px 20px;justify-content:space-between;flex-wrap:wrap;
+ padding:10px clamp(10px,2vw,24px);font:700 11px/1.35 var(--mono);letter-spacing:.08em
+}
+.fursona-top{border-bottom:1px solid #e7c78052}.fursona-caption{border-top:1px solid #e7c78052}
+.fursona-stage{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ min-height:clamp(230px,34vw,472px);
+ background:
+  linear-gradient(156deg,transparent 52%,#98ab8123 52% 63%,transparent 63%),
+  radial-gradient(#e7c78057 .68px,transparent 1px) 0 0 / 9px 9px,
+  #24483f
+}
+.fursona-guides{
+ position:absolute;inset:clamp(12px,3vw,30px);border:1px solid #f2d59561;pointer-events:none;z-index:-1;
+ background:linear-gradient(90deg,transparent 49.8%,#e7c78032 49.8% 50.2%,transparent 50.2%),
+  linear-gradient(0deg,transparent 49.8%,#e7c78032 49.8% 50.2%,transparent 50.2%)
+}
+.fursona-guides i{position:absolute;width:11px;height:11px;border:2px solid #eac786;border-right:0;border-bottom:0}
+.fursona-guides i:nth-child(2){right:0;rotate:90deg}
+.fursona-guides i:nth-child(3){right:0;bottom:0;rotate:180deg}
+.fursona-guides i:nth-child(4){bottom:0;rotate:270deg}
+.fursona-await{
+ display:grid;place-items:center;gap:12px;color:#f3d595;background:#203e39e8;
+ padding:14px 20px;outline:1px solid #f2d59543;text-align:center;font:650 13px/1.35 var(--mono);
+}
+.fursona-await .ri-icon{font-size:33px}
+.fursona-stage img{
+ position:absolute;width:100%;height:100%;padding:clamp(16px,3vw,36px);inset:0;
+ object-fit:contain;object-position:center;opacity:0;pointer-events:none
+}
+.fursona-await[hidden]+img{opacity:1;pointer-events:auto}
+.ai-note{
+ display:grid;grid-template-columns:minmax(130px,.62fr) minmax(0,1.38fr);
+ align-items:center;gap:9px 24px;border-block:1px solid var(--rule);
+ border-inline-start:4px solid var(--red);padding:clamp(15px,2.7vw,34px);background:#e7dbb7
+}
+.ai-note h2{margin:.14em 0 0;font-size:clamp(24px,4vw,48px)}
+.ai-note>p{margin:0}
+.footer-colophon{display:grid;gap:3px}
+.footer-colophon small{font:600 11px/1.3 var(--mono);color:#435550}
+@media(max-width:680px){
+ .fursona-bay,.ai-note{grid-template-columns:1fr}
+ .fursona-stage{min-height:260px}
+}
+
+/* Keep the Chinese name and its closing punctuation together. */
+.space-head h1 .about-name{white-space:nowrap}
+
+/* High-contrast contact controls, scoped to the About page. */
+.profile-contact{align-items:center}
+.profile-contact>div:first-child{flex-shrink:0}
+.contact-links{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.contact-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+ min-height:44px;padding:8px 14px;border:1px solid var(--ink);
+ color:var(--ink);background:#e2d4a8;font-weight:750;text-decoration:none;
+ transition:background-color .16s,color .16s
+}
+.contact-link.contact-main{background:var(--ink);color:#f8eed6}
+.contact-link:hover,.contact-link:focus-visible{background:var(--teal);color:#fff5de}
+.contact-link:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:760px){
+ .profile-contact{align-items:start}
+ .contact-links{justify-content:flex-start}
+}
+
+.fursona-caption{align-items:center;overflow-wrap:anywhere}
+.fursona-meta{min-width:0;flex:1 1 130px;display:grid;gap:4px}
+.fursona-meta [data-fursona-credit]{color:#ecd393}
+.fursona-controls{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.fursona-controls button{
+ display:grid;place-items:center;min-width:44px;min-height:44px;
+ border:1px solid #ebc780aa;color:#f2d595;background:#24483f;cursor:pointer;
+ font-size:16px;transition:background-color .16s,color .16s
+}
+.fursona-controls button:is(:hover,:focus-visible){color:#172f2c;background:#f2d595}
+.fursona-controls button:focus-visible{outline:2px solid #f2d595;outline-offset:3px}
+.fursona-controls [data-fursona-prev] .ri-icon{rotate:-90deg}
+.fursona-controls [data-fursona-next] .ri-icon{rotate:90deg}
+.fursona-controls [data-fursona-count]{white-space:nowrap;font-variant-numeric:tabular-nums}

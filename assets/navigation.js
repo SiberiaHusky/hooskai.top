@@ -1,0 +1,181 @@
+(() => {
+  'use strict';
+  const root=document.documentElement;
+  const file=location.protocol==='file:';
+  const physical=new URL(location.href);
+  const startKey=root.dataset.siteRoute;
+  const home=new URL(root.dataset.siteRoot.replace(/\/?$/,'/'),physical);
+  const manifestURL=new URL(root.dataset.siteManifest,physical);
+  const modules=[],positions=new Map();
+  const keys=new Set(['index.html','works.html','about.html','friends.html','fonts.html',
+    ...['roe-elements-kit','hooskai-chamfered-square','texts-moving','furski','wordcraft'].map(k=>'projects/'+k+'.html')]);
+  for(const key of [...keys])keys.add('en/'+key);
+  let scope,book,virtual=new URL(physical),routeKey=startKey,seat=0,currentSeat=0,serial=0;
+  let scheduled=0,queued=null,lastCommit=-Infinity,quietTimer=0;
+  const known=u=>{
+    if(u.protocol!==home.protocol || u.host!==home.host || !u.pathname.startsWith(home.pathname))return '';
+    let k=u.pathname.slice(home.pathname.length);
+    if(k===''||k==='en/')k+='index.html';
+    return keys.has(k)?k:'';
+  };
+  const parse=()=>{
+    const u=new URL(location.href);
+    if(file&&u.hash.startsWith('#view=')){
+      const params=new URLSearchParams(u.hash.slice(1)), key=params.get('view');
+      if(keys.has(key)){
+        const dest=new URL(key,home);
+        dest.search=params.get('q')||'';dest.hash=params.get('at')||'';
+        return dest;
+      }
+    }
+    return u;
+  };
+  const bookmark=(u,k)=>{
+    if(!file)return u.href;
+    if(k===startKey&&!u.search){
+      const same=new URL(physical);same.search=u.search;same.hash=u.hash;return same.href;
+    }
+    const base=new URL(physical);base.search='';
+    const h=new URLSearchParams({view:k});
+    if(u.search)h.set('q',u.search);if(u.hash)h.set('at',u.hash);
+    base.hash=h.toString();return base.href;
+  };
+  function rebase(shell,u){
+    for(const name of ['href','src','data-home','data-assets','data-theme-path']){
+      for(const el of shell.querySelectorAll('['+name+']')){
+        const raw=el.getAttribute(name);
+        if(!raw||raw.startsWith('#'))continue;
+        try{el.setAttribute(name,new URL(raw,u).href);}catch{}
+      }
+    }
+  }
+  function manifest(){
+    if(window.HOOSKAI_PAGES)return Promise.resolve(window.HOOSKAI_PAGES);
+    if(!book)book=new Promise((resolve,reject)=>{
+      const tag=document.createElement('script');
+      const fail=()=>{tag.remove();book=null;reject(new Error('Page list unavailable'));};
+      const timer=setTimeout(fail,11000);
+      tag.src=manifestURL.href;
+      tag.onload=()=>{clearTimeout(timer);window.HOOSKAI_PAGES?resolve(window.HOOSKAI_PAGES):fail();};
+      tag.onerror=()=>{clearTimeout(timer);fail();};
+      document.head.append(tag);
+    });
+    return book;
+  }
+  function mount(){
+    scope=new AbortController();
+    const signal=scope.signal;
+    const on=(target,event,listener,options={})=>target?.addEventListener(event,listener,{...options,signal});
+    const cleanup=fn=>signal.addEventListener('abort',fn,{once:true});
+    const observe=(Ctor,...args)=>{const o=new Ctor(...args);cleanup(()=>o.disconnect());return o;};
+    for(const init of modules){try{init({on,observe,cleanup});}catch(err){console.error('Page setup',err);}}
+  }
+  function setMeta(name,value){
+    let m=document.head.querySelector('meta[name="'+name+'"]');
+    if(!value){m?.remove();return;}
+    if(!m){m=document.createElement('meta');m.name=name;document.head.append(m);}m.content=value;
+  }
+  function scroll(next,restore,moveFocus,backTop=false){
+    const main=document.getElementById('main');
+    let target=null;
+    try{if(next.hash)target=document.getElementById(decodeURIComponent(next.hash.slice(1)));}catch{}
+    if(moveFocus)(target?.matches('a,button,[tabindex]')?target:main)?.focus({preventScroll:true});
+    if(restore)window.scrollTo({left:restore[0],top:restore[1],behavior:'instant'});
+    else if(backTop&&next.hash==='#top'){
+      const reduced=root.classList.contains('motion-off')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({top:0,left:0,behavior:reduced?'instant':'smooth'});
+    }
+    else if(target)target.scrollIntoView({block:'start',behavior:'instant'});
+    else window.scrollTo({top:0,left:0,behavior:'instant'});
+  }
+  function remember(){
+    positions.set(currentSeat,[window.scrollX,window.scrollY]);
+    if(positions.size>120)positions.delete(positions.keys().next().value);
+  }
+  function suppressTrail(){
+    root.classList.add('route-swapping');
+    clearTimeout(quietTimer);
+    quietTimer=setTimeout(()=>root.classList.remove('route-swapping'),190);
+  }
+  function request(next,options={}){
+    ++serial;queued={next,options};
+    // One committed page per short window; intermediate clicks never build DOM.
+    if(scheduled)clearTimeout(scheduled);
+    const delay=options.pop?0:Math.max(14,74-(performance.now()-lastCommit));
+    scheduled=setTimeout(()=>{
+      scheduled=0;
+      const job=queued;queued=null;
+      go(job.next,job.options);
+    },delay);
+  }
+  async function go(next,{pop=false,focus=true,backTop=false}={}){
+    const key=known(next);
+    if(!key)return;
+    const id=++serial;
+    const changed=key!==routeKey||next.search!==virtual.search;
+    if(!pop&&!changed&&next.hash===virtual.hash){if(next.hash)scroll(next,null,focus,backTop);return;}
+    const navigatorStatus=document.getElementById('route-status');
+    let record=null;
+    if(changed){
+      try {record=(await manifest())[key];if(!record)throw new Error('Unknown page');}
+      catch{
+        if(id===serial)navigatorStatus.textContent=root.lang==='en'?'Could not open that page. Playback has not been interrupted.':'这个页面暂时打不开，播放没有中断。';
+        return;
+      }
+    }
+    if(id!==serial)return;
+    navigatorStatus.textContent='';
+    lastCommit=performance.now();
+    suppressTrail();
+    if(!pop){
+      remember();
+      currentSeat=++seat;
+      history.pushState({hooskai:currentSeat},'',bookmark(next,key));
+    }else currentSeat=history.state?.hooskai??0;
+    virtual=new URL(next);routeKey=key;
+    if(record){
+      scope?.abort();
+      root.lang=record.lang;root.dataset.page=record.page;root.dataset.scene=record.scene;
+      document.title=record.title;
+      const alt=document.head.querySelector('link[rel="alternate"][hreflang]');
+      if(alt){alt.hreflang=record.lang==='en'?'zh-CN':'en';alt.href=new URL(record.other,virtual).href;}
+      setMeta('giscus:backlink',record.page==='friends'?'https://hooskai.top/pages/links.html':'');
+      const shell=document.getElementById('page-shell');
+      const draft=document.createElement('template');
+      draft.innerHTML=record.shell;rebase(draft.content,virtual);
+      shell.replaceChildren(draft.content);
+      mount();
+      document.dispatchEvent(new CustomEvent('hooskai:route',{detail:{radio:window.HOOSKAI_RADIOS?.[record.lang]||''}}));
+    }else window.dispatchEvent(new Event('hashchange'));
+    scroll(next,pop?positions.get(currentSeat):null,focus,!pop&&!changed&&backTop);
+  }
+  window.HooskaiNav={
+    register(fn){modules.push(fn);},
+    current(){return new URL(virtual);},
+    replaceURL(u){
+      if(!known(u))return;
+      virtual=new URL(u);
+      history.replaceState({hooskai:currentSeat},'',bookmark(virtual,routeKey));
+    }
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    // Keep global CSS at its initial address, even after navigating to a nested route.
+    document.head.querySelectorAll('link[rel="stylesheet"]').forEach(link=>{link.href=link.href;});
+    history.scrollRestoration='manual';
+    currentSeat=Number(history.state?.hooskai)||0;seat=currentSeat;
+    history.replaceState({hooskai:currentSeat},'',location.href);
+    const restored=parse();
+    if(file&&known(restored)!==startKey)go(restored,{pop:true,focus:false});
+    else{virtual=restored;rebase(document.getElementById('page-shell'),virtual);mount();if(restored.hash)scroll(restored,null,false);}
+    document.addEventListener('click',e=>{
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const a=e.target.closest?.('a[href]');
+      if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self'))return;
+      let next;
+      try{next=new URL(a.getAttribute('href'),virtual);}catch{return;}
+      if(!known(next))return;
+      e.preventDefault();request(next,{backTop:a.hasAttribute('data-back-top')});
+    });
+    window.addEventListener('popstate',()=>{remember();request(parse(),{pop:true});});
+  },{once:true});
+})();

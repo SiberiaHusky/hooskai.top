@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>友链维护 · HOOSKAI</title><link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/rails.css">
+<style>
+.editor{max-width:1100px;margin:auto;padding:24px clamp(14px,4vw,54px)} .editor h1{font-size:clamp(38px,8vw,80px);line-height:1;margin:.3em 0}
+.editor fieldset{min-inline-size:0;border:1px solid var(--ink);margin:14px 0;padding:12px 16px;background:#f2e9d2}.editor button{background:#eee5cc;border:1px solid var(--ink);padding:7px 12px}.editor button:disabled{opacity:.45;cursor:default}
+.toolbar,.row-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar{margin:13px 0}.row-tools{margin-top:9px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.cols input{display:block;width:100%;font:inherit;padding:6px;border:1px solid var(--ink);background:#fff8e8;color:#172f2c}
+.cols label{min-width:0}.feedback{min-height:1.6em;padding-top:4px}
+@media(max-width:570px){.cols{grid-template-columns:1fr}.editor fieldset{padding-inline:10px}}
+</style></head><body>
+<main class="editor">
+<p class="micro">HOOSKAI / MAINTENANCE</p><h1>友链维护</h1>
+<p>在下面增删、排序或修改友链。导出后，将下载的 <code>friends-data.js</code> 放回 <code>data/</code> 覆盖原文件。刷新友链页，中英文会一起更新，无需改 HTML 或运行脚本。</p>
+<p>头像可填 HTTPS 网址，或填 <code>assets/avatars/文件名.webp</code>。填写本地路径时，记得把文件一并放进那个目录。所有修改仅在本页草稿中，不会联网保存。</p>
+<div class="toolbar"><button type="button" id="add">添加友链</button><button type="button" id="save">导出资料表</button><label>打开已有资料表 <input id="load" type="file" accept=".js,.json,application/json"></label></div>
+<p class="feedback" role="status" id="feedback"></p>
+<div id="rows"></div>
+</main>
+<script src="../data/friends-data.js"></script><script src="friends-editor.js"></script>
+</body></html>
