@@ -15,7 +15,7 @@ window.HOOSKAI_FRIENDS = {
   "friends": [
     {
       "id": "hooskai",
-      "mark": "HK",
+      "mark": "SK",
       "name": {
         "zh": "胡斯凯的足迹",
         "en": "Husky’s Footprints"
@@ -52,11 +52,11 @@ window.HOOSKAI_FRIENDS = {
       },
       "url": "https://fuyaoskyrocket.ing/",
       "description": {
-        "zh": "尝试在互联网上留下自己的痕迹。",
-        "en": "Leaving a personal footprint on the web."
+        "zh": "Try to create my own digital footprint",
+        "en": "Try to create my own digital footprint"
       },
       "avatar": "assets/avatars/fuyao.webp",
-      "avatarSource": "https://github.com/skyrocketinghong.png"
+      "avatarSource": "https://github.com/skyrocketingHong.png"
     },
     {
       "id": "yanren",
@@ -74,36 +74,6 @@ window.HOOSKAI_FRIENDS = {
       "avatarSource": "https://github.com/yanren1225.png"
     },
     {
-      "id": "sharpice",
-      "mark": "锐",
-      "name": {
-        "zh": "锐冰",
-        "en": "SharpIce"
-      },
-      "url": "https://blog.sharpice.top/",
-      "description": {
-        "zh": "世界很大，继续学习。",
-        "en": "The world is big, and there’s always more to learn."
-      },
-      "avatar": "assets/avatars/sharpice.webp",
-      "avatarSource": "https://hooskai.top/img/sharpice.png"
-    },
-    {
-      "id": "kclub",
-      "mark": "K",
-      "name": {
-        "zh": "迷失的小K",
-        "en": "迷失的小K"
-      },
-      "url": "https://blog.kclub.tech/",
-      "description": {
-        "zh": "代码与极客的博客。",
-        "en": "A blog about code and geek culture."
-      },
-      "avatar": "assets/avatars/kclub.webp",
-      "avatarSource": "https://hooskai.top/img/kclub.webp"
-    },
-    {
       "id": "xixi",
       "mark": "CC",
       "name": {
@@ -113,7 +83,7 @@ window.HOOSKAI_FRIENDS = {
       "url": "https://xxand.cc/",
       "description": {
         "zh": "嘻嘻西西CC吸吸",
-        "en": ""
+        "en": "嘻嘻西西CC吸吸"
       },
       "avatar": "https://yanxuan.nosdn.127.net/9bf023ee609b07caba428fe527959946.png",
       "avatarSource": ""
