@@ -108,15 +108,15 @@ window.HOOSKAI_FRIENDS = {
       "mark": "CC",
       "name": {
         "zh": "西西のBlog",
-        "en": "Xixi’s Blog"
+        "en": ""
       },
       "url": "https://xxand.cc/",
       "description": {
-        "zh": "",
+        "zh": "嘻嘻西西CC吸吸",
         "en": ""
       },
-      "avatar": "assets/avatars/xixi.webp",
-      "avatarSource": "https://hooskai.top/img/xxand.png"
+      "avatar": "https://yanxuan.nosdn.127.net/9bf023ee609b07caba428fe527959946.png",
+      "avatarSource": ""
     },
     {
       "id": "kumagaya",
