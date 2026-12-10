@@ -53,7 +53,7 @@
   }
   function displayURL(u,key=known(u)){
     if(!clean||!key)return u;
-    return toRoute(u,file?key:paths.get(key));
+    return toRoute(u,paths.get(key)+(file?'index.html':''));
   }
   const bookmark=(u,k)=>{
     if(!file)return displayURL(u,k).href;
@@ -185,6 +185,8 @@
   window.HooskaiNav={
     register(fn){modules.push(fn);},
     current(){return new URL(virtual);},
+    canNavigate(href){try{return Boolean(known(new URL(href,virtual)));}catch{return false;}},
+    navigate(href){const next=new URL(href,virtual);if(known(next))request(next);},
     replaceURL(u){
       if(!known(u))return;
       virtual=normalized(new URL(u));

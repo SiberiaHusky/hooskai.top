@@ -9,26 +9,48 @@ window.HooskaiNav.register(({on,observe,cleanup}) => {
   const controls=document.querySelector('.mast .controls');
 
   if (dialog?.showModal && toggle && close && nav && controls) {
-    const navMarker=document.createComment('nav');
-    const controlsMarker=document.createComment('controls');
-    nav.before(navMarker);controls.before(controlsMarker);
-    let closeTimer=0;
-    const finishClose=()=>{
-      clearTimeout(closeTimer);
-      closeTimer=0;
+    const marker=name=>document.createComment(name);
+    const navMarker=marker('nav'),controlsMarker=marker('controls'),toggleMarker=marker('menu-button');
+    nav.before(navMarker);controls.before(controlsMarker);toggle.before(toggleMarker);
+    const menuLabel=toggle.textContent.trim(),closeLabel=close.textContent.trim();
+    close.hidden=true;
+    close.removeAttribute('autofocus');
+    toggle.classList.add('menu-switch');
+    const icon=document.createElement('span'),label=document.createElement('span');
+    icon.className='menu-switch-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.append(...Array.from({length:3},()=>document.createElement('i')));
+    label.className='menu-switch-label';
+    label.textContent=menuLabel;
+    toggle.replaceChildren(icon,label);
+    let closeTimer=0,pending=null;
+    const noMotion=()=>reduce.matches||root.classList.contains('motion-off');
+    const setSwitch=open=>{
+      toggle.setAttribute('aria-expanded',String(open));
+      label.textContent=open?closeLabel:menuLabel;
+    };
+    const finishClose=(follow=false)=>{
+      const next=follow?pending:null;
+      pending=null;
+      clearTimeout(closeTimer);closeTimer=0;
       if(dialog.open)dialog.close();
       delete dialog.dataset.menuPhase;
       dialog.style.removeProperty('--flight-menu-from');
-      toggle.setAttribute('aria-expanded','false');
+      dialog.style.removeProperty('--flight-menu-from-transform');
+      toggleMarker.after(toggle);
+      setSwitch(false);
       root.classList.remove('flight-menu-open');
+      if(next)window.HooskaiNav.navigate(next);
     };
     const dismiss=()=>{
       if(!dialog.open||dialog.dataset.menuPhase==='closing')return;
-      if(reduce.matches||root.classList.contains('motion-off')){finishClose();return;}
-      dialog.style.setProperty('--flight-menu-from',getComputedStyle(dialog).opacity);
+      if(noMotion()){finishClose(true);return;}
+      const frame=getComputedStyle(dialog);
+      dialog.style.setProperty('--flight-menu-from',frame.opacity);
+      dialog.style.setProperty('--flight-menu-from-transform',frame.transform);
       dialog.dataset.menuPhase='closing';
-      // Animationend is preferred; the timeout also handles interrupted CSS animations.
-      closeTimer=setTimeout(finishClose,260);
+      setSwitch(false);
+      closeTimer=setTimeout(()=>finishClose(true),330);
     };
     const mobile=()=>{
       if(mq.matches){
@@ -36,41 +58,53 @@ window.HooskaiNav.register(({on,observe,cleanup}) => {
         dialog.querySelector('[data-menu-controls]').append(controls);
         toggle.hidden=false;
       }else{
-        if(dialog.open)finishClose();
+        if(dialog.open)finishClose(true);
         toggle.hidden=true;
         navMarker.after(nav);controlsMarker.after(controls);
       }
     };
     on(toggle,'click',()=>{
-      if(!mq.matches||dialog.open)return;
-      dialog.dataset.menuPhase='entering';
+      if(!mq.matches)return;
+      if(dialog.open){dismiss();return;}
+      close.before(toggle);
+      if(!noMotion())dialog.dataset.menuPhase='entering';
       dialog.showModal();
-      toggle.setAttribute('aria-expanded','true');
       root.classList.add('flight-menu-open');
-      close.focus({preventScroll:true});
+      // Establish the hamburger pose in the top layer before reversing its lines.
+      if(!noMotion())void icon.offsetWidth;
+      setSwitch(true);
+      toggle.focus({preventScroll:true});
     });
-    on(close,'click',dismiss);
     on(dialog,'cancel',e=>{e.preventDefault();dismiss();});
     on(dialog,'animationend',e=>{
-      if(e.animationName==='flight-menu-exit'&&e.target===dialog&&dialog.dataset.menuPhase==='closing')finishClose();
+      if(e.animationName==='flight-menu-exit'&&e.target===dialog&&dialog.dataset.menuPhase==='closing')finishClose(true);
       if(e.animationName==='flight-menu-scan'&&e.pseudoElement==='::after'&&dialog.dataset.menuPhase==='entering')
         delete dialog.dataset.menuPhase;
     });
     on(dialog,'close',()=>{
       if(dialog.open)return;
-      finishClose();
+      if(toggle.parentNode!==toggleMarker.parentNode)finishClose();
       if(mq.matches&&!toggle.hidden)toggle.focus({preventScroll:true});
     });
     on(dialog,'click',e=>{
-      if(dialog.dataset.menuPhase==='closing'){e.preventDefault();e.stopPropagation();return;}
       const link=e.target.closest('a[href]');
-      // Route links close synchronously so soft navigation never races an outgoing dialog.
-      if(link && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey)finishClose();
+      if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.download||(link.target&&link.target!=='_self'))return;
+      if(dialog.dataset.menuPhase==='closing'){e.preventDefault();return;}
+      if(!window.HooskaiNav.canNavigate(link.href))return;
+      e.preventDefault();
+      pending=link.href;
+      dismiss();
     });
     on(mq,'change',mobile);
-    on(reduce,'change',()=>{if(reduce.matches&&dialog.dataset.menuPhase==='closing')finishClose();});
-    on(window,'pagehide',finishClose);
-    cleanup(finishClose);
+    const settle=()=>{
+      if(!noMotion())return;
+      if(dialog.dataset.menuPhase==='closing')finishClose(true);
+      else delete dialog.dataset.menuPhase;
+    };
+    on(reduce,'change',settle);
+    observe(MutationObserver,settle).observe(root,{attributes:true,attributeFilter:['class']});
+    on(window,'pagehide',()=>finishClose());
+    cleanup(()=>finishClose());
     mobile();
   }
 

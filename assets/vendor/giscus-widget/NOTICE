@@ -2,3 +2,7 @@ giscus JavaScript web component 1.6.0 (MIT)
 https://github.com/giscus/giscus-component
 Bundled locally for the static site using upstream browser ESM and Lit.
 Lit browser dependencies are distributed with the attached BSD licenses.
+
+License file mapping for bundled dependencies:
+- lit, lit-element, @lit/reactive-element: LICENSE-lit (identical full license text).
+- lit-html: LICENSE-lit-html.
