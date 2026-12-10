@@ -1,88 +1,54 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/styles.css">
-    <style>
-        html {
-            --color-primary: #1e86dd;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#172f2c">
+<title>页面未找到 - 胡斯凯的足迹</title>
+<link rel="stylesheet" href="/assets/lost-flight.css">
+<script src="/assets/lost-flight.js" defer></script>
 </head>
-
 <body>
-    <div id="text-container" style="height: 90vh;">
-        <p id="text-fit" style="opacity: 0; user-select: none; padding: 24px;"></p>
+<header class="field-header">
+  <a class="field-brand" href="/" data-home aria-label="胡斯凯的足迹"><img src="/assets/logo-text.svg" alt="" width="329" height="111"></a>
+  <span class="field-id" aria-hidden="true">HOOSKAI / FLIGHT CONTROL <span>·</span> 00.04</span>
+  <button class="field-language" type="button" hidden data-language>English</button>
+</header>
+<main class="lost-page">
+  <section class="lost-copy" aria-labelledby="lost-title">
+    <div class="signal"><i aria-hidden="true"></i><span data-t="signal">航线信号丢失</span></div>
+    <p class="error-code" aria-hidden="true">404</p>
+    <h1 id="lost-title" data-t="heading">这条航线不在地图上。</h1>
+    <p class="lost-deck" data-t="copy">这个页面可能已搬家，或者地址输错了。返回首页重新起航，或直接去作品展台。</p>
+    <div class="lost-actions">
+      <a class="recovery primary" href="/" data-home><span data-t="home">返回首页</span><span aria-hidden="true">↗</span></a>
+      <a class="recovery" href="/works.html" data-works><span data-t="works">查看作品</span><span aria-hidden="true">↗</span></a>
     </div>
-
-    <button id="btn-scroll-up">▲</button>
-
-    <div id="en" class="container">
-        <div>
-            <h1><a href="#en">404 Not Found</a></h1>
-        </div>
-
-        <div>
-            <ul>
-                <a href="/pages/about.html#contacts">
-                    <li>
-                        <p>Contact me</p>
-                    </li>
-                </a>
-                <a href="/">
-                    <li>
-                        <p>Back to home page</p>
-                    </li>
-                </a>
-                <a href="javascript:history.back()">
-                    <li>
-                        <p>Back to previous page</p>
-                    </li>
-                </a>
-            </ul>
-        </div>
+  </section>
+  <figure class="flight-scope">
+    <header class="scope-legend"><span>SECTOR / 04</span><span>SEARCH PATTERN</span></header>
+    <div class="scope-face" aria-hidden="true">
+      <div class="scope-rings"></div><div class="scope-sweep"></div>
+      <span class="scope-n">N</span><span class="scope-e">E</span><span class="scope-s">S</span><span class="scope-w">W</span>
+      <pre class="ascii-flight" data-flight>
+               .
+            .  :  .
+          ·    =    ·
+       .       #       .
+               #
+      ._    .--#--.    _.
+         -=#***#***#=-
+           :   #   :
+              -#-
+             +###+
+          .    :    .
+               .
+      </pre>
     </div>
-
-    <div id="zh" class="container">
-        <div>
-            <h1><a href="#zh">404 页面未找到</a></h1>
-            <p>请确认你输入或请求的网址无误</p>
-        </div>
-
-        <div>
-            <ul>
-                <a href="/pages/about.html#contacts">
-                    <li>
-                        <p>联系我</p>
-                    </li>
-                </a>
-                <a href="/">
-                    <li>
-                        <p>返回首页</p>
-                    </li>
-                </a>
-                <a href="javascript:history.back()">
-                    <li>
-                        <p>返回上一页</p>
-                    </li>
-                </a>
-            </ul>
-        </div>
-    </div>
-
-    <div id="footer">
-        <p>Copyrighht &copy; 2022-<span class="this-year"></span> <a href="https://hooskai.top/">SiberiaHusky</a>. All
-            rights reserved.</p>
-        <p id="icp"><a href="https://icp.gov.moe/?keyword=20238314" target="_blank">萌ICP备20238314号</a></p>
-    </div>
+    <figcaption class="scope-legend scope-foot"><span data-t="radar">雷达 · ASCII 3D</span><button type="button" hidden class="motion-toggle" data-motion aria-pressed="false">暂停动效</button></figcaption>
+  </figure>
+</main>
+<footer class="field-footer"><span>OUT OF ROUTE / KEEP EXPLORING</span><span data-t="tagline">用无数设计，留下我的足迹</span></footer>
 </body>
-
-<script src="/scroll-up.js"></script>
-<script src="/lang.js"></script>
-<script src="/a.js"></script>
-<script src="/texts-moving.js"></script>
-<script src="/date.js"></script>
-
 </html>
