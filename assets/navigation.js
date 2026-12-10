@@ -1,7 +1,9 @@
+/* HOOSKAI clean-route preview */
 (() => {
   'use strict';
   const root=document.documentElement;
   const file=location.protocol==='file:';
+  const clean=root.dataset.siteClean==='true';
   const physical=new URL(location.href);
   const startKey=root.dataset.siteRoute;
   const home=new URL(root.dataset.siteRoot.replace(/\/?$/,'/'),physical);
@@ -10,13 +12,23 @@
   const keys=new Set(['index.html','works.html','about.html','friends.html','fonts.html',
     ...['roe-elements-kit','hooskai-chamfered-square','texts-moving','furski','wordcraft'].map(k=>'projects/'+k+'.html')]);
   for(const key of [...keys])keys.add('en/'+key);
+  const paths=new Map(),byPath=new Map();
+  if(clean)for(const key of keys){
+    const path=key.replace(/(^|\/)index\.html$/, '$1')
+      .replace(/(^|\/)fonts\.html$/, '$1fonts/')
+      .replace(/\.html$/, '/');
+    paths.set(key,path);
+    byPath.set(path,key);
+    byPath.set(path+'index.html',key);
+    if(path)byPath.set(path.slice(0,-1),key);
+  }
   let scope,book,virtual=new URL(physical),routeKey=startKey,seat=0,currentSeat=0,serial=0;
   let scheduled=0,queued=null,lastCommit=-Infinity,quietTimer=0;
   const known=u=>{
     if(u.protocol!==home.protocol || u.host!==home.host || !u.pathname.startsWith(home.pathname))return '';
     let k=u.pathname.slice(home.pathname.length);
     if(k===''||k==='en/')k+='index.html';
-    return keys.has(k)?k:'';
+    return keys.has(k)?k:(byPath.get(k)||'');
   };
   const parse=()=>{
     const u=new URL(location.href);
@@ -28,10 +40,23 @@
         return dest;
       }
     }
-    return u;
+    return normalized(u);
   };
+  function toRoute(u,path){
+    const dest=new URL(path||'./',home);
+    dest.search=u.search;dest.hash=u.hash;
+    return dest;
+  }
+  function normalized(u){
+    const k=clean&&known(u);
+    return k?toRoute(u,k):u;
+  }
+  function displayURL(u,key=known(u)){
+    if(!clean||!key)return u;
+    return toRoute(u,file?key:paths.get(key));
+  }
   const bookmark=(u,k)=>{
-    if(!file)return u.href;
+    if(!file)return displayURL(u,k).href;
     if(k===startKey&&!u.search){
       const same=new URL(physical);same.search=u.search;same.hash=u.hash;return same.href;
     }
@@ -45,7 +70,10 @@
       for(const el of shell.querySelectorAll('['+name+']')){
         const raw=el.getAttribute(name);
         if(!raw||raw.startsWith('#'))continue;
-        try{el.setAttribute(name,new URL(raw,u).href);}catch{}
+        try{
+          const url=new URL(raw,u);
+          el.setAttribute(name,(name==='href'||name==='data-home'?displayURL(url):url).href);
+        }catch{}
       }
     }
   }
@@ -111,6 +139,7 @@
   async function go(next,{pop=false,focus=true,backTop=false}={}){
     const key=known(next);
     if(!key)return;
+    next=normalized(next);
     const id=++serial;
     const changed=key!==routeKey||next.search!==virtual.search;
     if(!pop&&!changed&&next.hash===virtual.hash){if(next.hash)scroll(next,null,focus,backTop);return;}
@@ -133,13 +162,17 @@
       history.pushState({hooskai:currentSeat},'',bookmark(next,key));
     }else currentSeat=history.state?.hooskai??0;
     virtual=new URL(next);routeKey=key;
+    if(clean){
+      const tag=document.head.querySelector('link[rel="canonical"]');
+      if(tag)tag.href=displayURL(new URL(key,home),key).href;
+    }
     if(record){
       scope?.abort();
       root.lang=record.lang;root.dataset.page=record.page;root.dataset.scene=record.scene;
       document.title=record.title;
       const alt=document.head.querySelector('link[rel="alternate"][hreflang]');
-      if(alt){alt.hreflang=record.lang==='en'?'zh-CN':'en';alt.href=new URL(record.other,virtual).href;}
-      setMeta('giscus:backlink',record.page==='friends'?'https://hooskai.top/pages/links.html':'');
+      if(alt){alt.hreflang=record.lang==='en'?'zh-CN':'en';alt.href=displayURL(new URL(record.other,virtual)).href;}
+      setMeta('giscus:backlink',record.page==='friends'?new URL(record.lang==='en'?'en/friends/':'friends/',home).href:'');
       const shell=document.getElementById('page-shell');
       const draft=document.createElement('template');
       draft.innerHTML=record.shell;rebase(draft.content,virtual);
@@ -154,19 +187,20 @@
     current(){return new URL(virtual);},
     replaceURL(u){
       if(!known(u))return;
-      virtual=new URL(u);
+      virtual=normalized(new URL(u));
       history.replaceState({hooskai:currentSeat},'',bookmark(virtual,routeKey));
     }
   };
   document.addEventListener('DOMContentLoaded',()=>{
     // Keep global CSS at its initial address, even after navigating to a nested route.
-    document.head.querySelectorAll('link[rel="stylesheet"]').forEach(link=>{link.href=link.href;});
+    document.head.querySelectorAll(clean?'link[href]':'link[rel="stylesheet"]').forEach(link=>{link.href=link.href;});
     history.scrollRestoration='manual';
     currentSeat=Number(history.state?.hooskai)||0;seat=currentSeat;
-    history.replaceState({hooskai:currentSeat},'',location.href);
     const restored=parse();
+    const initialKey=known(restored);
+    history.replaceState({hooskai:currentSeat},'',clean&&!file&&initialKey?bookmark(restored,initialKey):location.href);
     if(file&&known(restored)!==startKey)go(restored,{pop:true,focus:false});
-    else{virtual=restored;rebase(document.getElementById('page-shell'),virtual);mount();if(restored.hash)scroll(restored,null,false);}
+    else{virtual=restored;rebase(document.getElementById('page-shell'),clean?physical:virtual);mount();if(restored.hash)scroll(restored,null,false);}
     document.addEventListener('click',e=>{
       if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
       const a=e.target.closest?.('a[href]');

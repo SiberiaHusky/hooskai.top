@@ -17,9 +17,9 @@
     document.documentElement.lang=en?'en':'zh-CN';
     document.title=words.title;
     document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=words[el.dataset.t];});
-    document.querySelectorAll('[data-home]').forEach(el=>{el.href=en?'/en/index.html':'/';});
+    document.querySelectorAll('[data-home]').forEach(el=>{el.href=en?'/en/':'/';});
     q('.field-brand').setAttribute('aria-label',words.brand);
-    q('[data-works]').href=en?'/en/works.html':'/works.html';
+    q('[data-works]').href=en?'/en/works/':'/works/';
     language.textContent=en?'中文':'English';
     language.lang=en?'zh-CN':'en';
     motion.hidden=reduce.matches;
