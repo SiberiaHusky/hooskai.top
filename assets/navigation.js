@@ -103,6 +103,26 @@
     if(!value){m?.remove();return;}
     if(!m){m=document.createElement('meta');m.name=name;document.head.append(m);}m.content=value;
   }
+  function syncSEO(record){
+    const seo=record.seo;
+    if(!seo)return;
+    const canon=document.head.querySelector('link[rel="canonical"]');
+    if(canon)canon.href=seo.canonical;
+    for(const alt of document.head.querySelectorAll('link[rel="alternate"][hreflang]')){
+      if(seo.alternates[alt.hreflang])alt.href=seo.alternates[alt.hreflang];
+    }
+    setMeta('description',seo.description);
+    for(const [name,value] of Object.entries({
+      'og:site_name':seo.siteName,'og:title':record.title,'og:description':seo.description,
+      'og:url':seo.canonical,'og:locale':seo.locale,'og:locale:alternate':seo.otherLocale,
+      'og:image':seo.image,'og:image:alt':seo.imageAlt
+    })){
+      const meta=document.head.querySelector('meta[property="'+name+'"]');
+      if(meta)meta.content=value;
+    }
+    const graph=document.head.querySelector('script[data-site-seo]');
+    if(graph)graph.textContent=JSON.stringify(seo.graph);
+  }
   function scroll(next,restore,moveFocus,backTop=false){
     const main=document.getElementById('main');
     let target=null;
@@ -162,16 +182,11 @@
       history.pushState({hooskai:currentSeat},'',bookmark(next,key));
     }else currentSeat=history.state?.hooskai??0;
     virtual=new URL(next);routeKey=key;
-    if(clean){
-      const tag=document.head.querySelector('link[rel="canonical"]');
-      if(tag)tag.href=displayURL(new URL(key,home),key).href;
-    }
     if(record){
       scope?.abort();
       root.lang=record.lang;root.dataset.page=record.page;root.dataset.scene=record.scene;
       document.title=record.title;
-      const alt=document.head.querySelector('link[rel="alternate"][hreflang]');
-      if(alt){alt.hreflang=record.lang==='en'?'zh-CN':'en';alt.href=displayURL(new URL(record.other,virtual)).href;}
+      syncSEO(record);
       setMeta('giscus:backlink',record.page==='friends'?new URL(record.lang==='en'?'en/friends/':'friends/',home).href:'');
       const shell=document.getElementById('page-shell');
       const draft=document.createElement('template');
