@@ -20,6 +20,99 @@ window.HooskaiNav.register(({on,observe,cleanup}) => {
   const reactive = '.hero,.page-head,.exhibit,.detail .plate,.friend,.font-sheet,.observatory';
   const routes = [...document.querySelectorAll('a[data-route]')].map(a => [a,a.getAttribute('href')]);
   const disabled = () => paused || reduce.matches;
+  const bento = document.querySelector('details.personal-bento');
+  const bentoSummary = bento?.querySelector('summary');
+  const bentoGrid = bento?.querySelector('.personal-bento-grid');
+  let bentoFX = null;
+  function finishBentoFX(settle=true) {
+    if (!bentoFX) return;
+    const {canvas,frame,opening} = bentoFX;
+    bentoFX=null;
+    cancelAnimationFrame(frame);
+    canvas.remove();
+    delete bento.dataset.bentoFx;
+    bentoGrid.style.removeProperty('--bento-solid');
+    if(settle && !opening)bento.open=false;
+  }
+  function playBentoFX(opening) {
+    if(opening)bento.open=true;
+    const box=bentoGrid.getBoundingClientRect(), outer=bento.getBoundingClientRect();
+    if(!box.width||!box.height){bento.open=opening;return;}
+    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+    if(!ctx){bento.open=opening;return;}
+    const summary=bentoSummary.getBoundingClientRect();
+    const chrome=getComputedStyle(bentoSummary), icon=getComputedStyle(bentoSummary,'::after');
+    const cssPx=value=>parseFloat(value)||0;
+    const iconWidth=cssPx(icon.width)+(icon.boxSizing==='border-box'?0:cssPx(icon.borderLeftWidth)+cssPx(icon.borderRightWidth));
+    const pad=12, canvasTop=summary.top-pad, canvasLeft=box.left-pad;
+    const width=Math.ceil(box.width+2*pad), height=Math.ceil(box.bottom-canvasTop+pad);
+    const ox=summary.right-cssPx(chrome.borderRightWidth)-cssPx(chrome.paddingRight)-iconWidth/2-canvasLeft;
+    const oy=(summary.top+summary.bottom+cssPx(chrome.borderTopWidth)-cssPx(chrome.borderBottomWidth))/2-canvasTop;
+    const px=Math.min(2,window.devicePixelRatio||1,1800/Math.max(width,height));
+    canvas.width=Math.ceil(width*px);canvas.height=Math.ceil(height*px);
+    canvas.className='bento-mosaic';canvas.setAttribute('aria-hidden','true');
+    Object.assign(canvas.style,{left:canvasLeft-outer.left+'px',top:canvasTop-outer.top+'px',width:width+'px',height:height+'px'});
+    ctx.setTransform(px,0,0,px,0,0);
+    const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
+    const step=Math.max(11,Math.sqrt(box.width*box.height/(innerWidth<650?440:690)));
+    const groups=[...bentoGrid.querySelectorAll('.bento-card')].map((card,no)=>{
+      const rect=card.getBoundingClientRect(), fill=getComputedStyle(card).backgroundColor;
+      const left=rect.left-box.left+pad, top=rect.top-canvasTop;
+      const cols=Math.max(1,Math.round(rect.width/step)), rows=Math.max(1,Math.round(rect.height/step));
+      const dx=rect.width/cols, dy=rect.height/rows, specks=[];
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+        const x=left+(col+.5)*dx,y=top+(row+.5)*dy;
+        // A stable curve per tile lets the closing flight follow the same route backwards.
+        const seed=(row+1)*127.1+(col+1)*311.7+no*74.7;
+        const rand=n=>{const v=Math.sin(seed+n*18.9)*43758.5453;return v-Math.floor(v);};
+        const fan=(rand(1)-.52)*Math.min(160,width*.27);
+        const cx=clamp(ox+(x-ox)*.34+fan,2,width-2);
+        const cy=clamp(oy+(y-oy)*.17+(rand(2)-.35)*54,2,height-2);
+        specks.push({x,y,cx,cy,dx,dy,delay:rand(3)*.18+no*.020,spark:(row+col)%5===0});
+      }
+      return {fill,specks};
+    });
+    bentoFX={canvas,frame:0,opening};
+    bento.dataset.bentoFx=opening?'assemble':'disperse';
+    bentoGrid.style.setProperty('--bento-solid','0');
+    bento.append(canvas);
+    const start=performance.now(), duration=opening?720:490;
+    function draw(now) {
+      if(!bentoFX||bentoFX.canvas!==canvas)return;
+      const t=clamp((now-start)/duration);
+      const handoff=opening?clamp((t-.73)/.27):0;
+      if(opening&&handoff>0)bentoGrid.style.setProperty('--bento-solid',String(handoff));
+      ctx.clearRect(0,0,width,height);
+      for(const {fill,specks} of groups){
+        for(const p of specks){
+          const q=opening?clamp((t-p.delay)/.65):clamp((1-t-p.delay)/.65);
+          const flight=q*q*(3-2*q), remaining=1-flight;
+          const x=remaining*remaining*ox+2*remaining*flight*p.cx+flight*flight*p.x;
+          const y=remaining*remaining*oy+2*remaining*flight*p.cy+flight*flight*p.y;
+          const size=.10+.90*Math.pow(q,1.25);
+          const visibility=.18+.82*clamp(q*5);
+          ctx.globalAlpha=visibility*(opening?(.65+.35*q)*(1-handoff):Math.min(1,(1-t)*6));
+          ctx.fillStyle=p.spark&&q<.53?'#ad8646':fill;
+          ctx.fillRect(x-p.dx*size/2,y-p.dy*size/2,p.dx*size+.16,p.dy*size+.16);
+        }
+      }
+      if(t<1)bentoFX.frame=requestAnimationFrame(draw);
+      else finishBentoFX();
+    }
+    draw(start);
+  }
+  if(bentoSummary&&bentoGrid){
+    on(bentoSummary,'click',event=>{
+      if(disabled()||document.hidden){finishBentoFX();return;}
+      event.preventDefault();
+      const opening=bentoFX?!bentoFX.opening:!bento.open;
+      finishBentoFX(false);
+      playBentoFX(opening);
+    });
+    on(window,'resize',()=>finishBentoFX());
+    on(document,'visibilitychange',()=>{if(document.hidden)finishBentoFX();});
+    cleanup(()=>finishBentoFX(false));
+  }
   function syncLinks() {
     for (const [a, original] of routes) {
       const next = new URL(original, window.HooskaiNav.current());
@@ -52,7 +145,7 @@ window.HooskaiNav.register(({on,observe,cleanup}) => {
     motion.querySelector('use')?.setAttribute('href',paused?'#ri-play-fill':'#ri-pause-fill');
     if (intro) intro.hidden = disabled();
     if (replayDemo) replayDemo.hidden = disabled();
-    if (disabled()) { hero?.classList.remove('play'); stopDemo(); setInteraction(null,null); }
+    if (disabled()) { hero?.classList.remove('play'); stopDemo(); setInteraction(null,null); finishBentoFX(); }
     syncLinks();
   }
   on(motion,'click',() => {
