@@ -1,0 +1,166 @@
+/* An editorial bento spread, with flat paper and the site's ink palette. */
+.personal-bento .sect-head{margin-bottom:clamp(12px,2vw,22px)}
+.personal-bento .sect-head h2{margin:0;font-size:clamp(29px,4.5vw,59px)}
+.personal-bento-grid{
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;
+ background:#717766;border:1px solid #717766;
+}
+.bento-card{min-width:0;padding:clamp(15px,2.7vw,33px);background:#f4ebd4;color:var(--ink);overflow-wrap:anywhere}
+.bento-card h3{font-size:clamp(20px,2.65vw,34px);line-height:1.16;margin:0 0 .43em;letter-spacing:-.025em}
+.bento-card .bento-copy{font-size:clamp(14px,1.35vw,17px);line-height:1.65;max-width:46ch;margin:0}
+.bento-index{font:700 11px/1.25 var(--mono);letter-spacing:.1em;margin:0 0 1.4em;color:#eed1a0}
+.bento-cpu{
+ grid-column:span 7;display:flex;flex-direction:column;justify-content:center;
+ min-height:clamp(148px,21vw,218px);background:linear-gradient(145deg,transparent 72%,#f0d3950e 72% 75%,transparent 75%),#203d36;color:#fcf0d2;
+}
+.bento-cpu h3{font-size:clamp(29px,5.2vw,67px);margin-bottom:.22em}
+.bento-type{grid-column:span 5;display:flex;flex-direction:column;justify-content:center;background:#e5dec4}
+.bento-type h3{font:400 clamp(31px,5vw,66px)/1 Hooskai,var(--heavy);letter-spacing:0}
+.bento-chat{grid-column:span 6}
+.bento-chat strong{display:block;color:#285347;margin-top:.36em}
+.bento-taste{grid-column:span 3;background:#eaddc0}
+.bento-share{grid-column:span 3;background:#dfe3cc}
+@media(max-width:720px){
+ .bento-cpu,.bento-chat{grid-column:span 12}
+ .bento-type{grid-column:span 12}
+ .bento-taste,.bento-share{grid-column:span 6}
+}
+
+/* Accent the outer edges; all marks are paint-only and stay behind the copy. */
+.personal-bento .sect-head{position:relative}
+.personal-bento > summary.sect-head{
+ display:flex;align-items:center;gap:12px;list-style:none;min-height:54px;margin:0;
+ padding:clamp(10px,1.7vw,20px);background:#e4ddc3;border:1px solid var(--rule);cursor:pointer;
+}
+.personal-bento > summary::-webkit-details-marker{display:none}
+.personal-bento > summary::marker{content:""}
+.personal-bento > summary h2{flex:1;min-width:0;font-size:clamp(21px,3.1vw,43px)}
+.personal-bento > summary.sect-head::before{
+ content:"";order:1;flex:0 1 clamp(36px,9vw,118px);height:12px;
+ background:repeating-linear-gradient(115deg,#31544b 0 2px,transparent 2px 7px,#ae7f49 7px 9px,transparent 9px 15px);
+ opacity:.64;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);pointer-events:none;
+}
+.personal-bento > summary.sect-head::after{
+ content:"";order:2;flex:none;width:29px;height:29px;margin:0;align-self:center;
+ border:1px solid currentColor;background:linear-gradient(currentColor,currentColor) center / 11px 1px no-repeat,
+ linear-gradient(currentColor,currentColor) center / 1px 11px no-repeat;opacity:1;clip-path:none;
+}
+.personal-bento[open] > summary.sect-head::after{background-size:11px 1px,1px 0}
+.personal-bento[open] > summary{border-bottom:0}
+.personal-bento > summary:is(:hover,:focus-visible){background:#d9d2b4}
+.personal-bento > summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+.bento-card{position:relative;isolation:isolate;overflow:hidden}
+.bento-card::before,.bento-card::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.bento-cpu::before{
+ inset:0 0 0 auto;width:45%;opacity:.67;
+ background:radial-gradient(#ecd49442 .58px,transparent 1.15px) 0 0/6px 6px;
+ mask-image:linear-gradient(to left,#000 12%,transparent 100%);
+}
+.bento-cpu::after{
+ top:50%;right:4%;transform:translateY(-50%);width:clamp(108px,16vw,212px);aspect-ratio:1.36;opacity:.63;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 212 156' fill='none'%3E%3Cg stroke='%23c9b77d' stroke-width='1.25'%3E%3Cpath d='M5 23V7h16m170 0h16v16M5 131v16h16m170 0h16v-16' opacity='.9'/%3E%3Cpath d='M0 78h212M106 4v148' stroke-dasharray='2 5' opacity='.47'/%3E%3Cpath d='m95 37-29 29v27l27 27h27l26-26V63l-25-26zM100 57h16l12 13v18l-14 14H99L84 87V72z'/%3E%3Cpath d='M66 72H44L31 59H18m48 25H38L24 98H8m138-25h25l14-14h11m-50 25h19l16 16h23M98 37V24l-8-8V6m27 31V23l8-8V6m-29 114v12l-8 8v14m30-34v12l8 8v14'/%3E%3Ccircle cx='18' cy='59' r='2.5'/%3E%3Ccircle cx='8' cy='98' r='2.5'/%3E%3Ccircle cx='196' cy='59' r='2.5'/%3E%3Ccircle cx='204' cy='100' r='2.5'/%3E%3Cpath d='M102 74l6-5v19m-6 0h12' stroke-width='1.9'/%3E%3C/g%3E%3C/svg%3E");
+}
+.bento-type::after{
+ bottom:0;right:0;width:33%;height:57%;opacity:.68;
+ background:linear-gradient(136deg,transparent 0 53%,#a64732 53% 57%,transparent 57% 63%,#ac7c42 63% 67%,transparent 67% 73%,#38635a 73% 79%,transparent 79%);
+}
+.bento-chat::before,.bento-taste::before,.bento-share::before{
+ right:0;bottom:0;width:clamp(35px,8vw,84px);height:23px;
+ background:radial-gradient(#38584d69 .68px,transparent 1.3px) 0 0/5px 5px;
+ mask-image:linear-gradient(143deg,transparent 19%,#000 82%);
+}
+.bento-chat::after,.bento-taste::after,.bento-share::after{
+ inset:0 0 auto auto;width:24px;height:6px;background:#346056;
+ clip-path:polygon(6px 0,100% 0,100% 100%,0 100%);
+}
+.bento-taste::after{background:#9c4634}
+.bento-share::after{background:#6c7854}
+@media(max-width:720px){
+ .personal-bento > summary.sect-head{flex-direction:row;align-items:center}
+ .personal-bento > summary.sect-head::before{flex:0 1 36px;height:10px}
+ .bento-cpu::after{top:14px;right:3%;transform:none;width:clamp(76px,25vw,136px);opacity:.5}
+ .bento-type::after{width:30%;height:78%}
+}
+
+/* The decorations run like a small instrument panel. Copy never moves. */
+.flight-cut .personal-bento-grid.reveal.arrived{animation:none}
+.bento-cue{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .bento-cue{
+  display:block;position:absolute;inset:0 0 auto;height:3px;
+  pointer-events:none;color:#367063;z-index:0;overflow:hidden;
+ }
+ html:not(.motion-off) .bento-cpu .bento-cue{color:#f5ce81}
+ html:not(.motion-off) .bento-taste .bento-cue{color:#a14c34}
+ html:not(.motion-off) .bento-share .bento-cue{color:#6b764d}
+ .bento-cue::before,.bento-cue::after{content:"";position:absolute;inset:0;opacity:0}
+ .bento-cue::before{background:linear-gradient(90deg,currentColor,transparent);transform-origin:left}
+ .bento-cue::after{width:46%;background:linear-gradient(90deg,transparent,currentColor 58%,transparent)}
+ .bento-card:nth-child(2){--bento-lag:75ms}
+ .bento-card:nth-child(3){--bento-lag:145ms}
+ .bento-card:nth-child(4){--bento-lag:220ms}
+ .bento-card:nth-child(5){--bento-lag:295ms}
+
+ html:not(.motion-off) .personal-bento[open] .personal-bento-grid.arrived .bento-cue::before{animation:bento-ignite .62s var(--bento-lag,0s) cubic-bezier(.18,.7,.21,1) both}
+ html:not(.motion-off) .personal-bento[open] .sect-head::before{animation:bento-horizon 7.8s ease-in-out infinite;transform-origin:right}
+ html:not(.motion-off) .personal-bento .bento-cpu::before{animation:bento-ink 8.4s ease-in-out infinite}
+ html:not(.motion-off) .personal-bento .bento-cpu::after{animation:bento-circuit 5.6s ease-in-out infinite}
+ html:not(.motion-off) .personal-bento .bento-type::after{animation:bento-ribbon 6.2s .7s ease-in-out infinite}
+ html:not(.motion-off) .personal-bento :is(.bento-chat,.bento-taste,.bento-share)::before{animation:bento-ink 7.6s var(--bento-lag) ease-in-out infinite}
+ html:not(.motion-off) .personal-bento :is(.bento-chat,.bento-taste,.bento-share)::after{
+  animation:bento-tab 5.4s calc(1.4s + var(--bento-lag)) ease-in-out infinite;transform-origin:right;
+ }
+ html:not(.motion-off) .personal-bento:not(.ambient-live) :is(.sect-head,.bento-card,.bento-cue)::before,
+ html:not(.motion-off) .personal-bento:not(.ambient-live) :is(.sect-head,.bento-card,.bento-cue)::after,
+ html.tab-hidden .personal-bento :is(.sect-head,.bento-card,.bento-cue)::before,
+ html.tab-hidden .personal-bento :is(.sect-head,.bento-card,.bento-cue)::after{animation-play-state:paused!important}
+
+ html:not(.motion-off) .personal-bento .bento-card::after{transition:scale .35s cubic-bezier(.16,.73,.3,1)}
+ html:not(.motion-off) .personal-bento .bento-card:active::after{scale:.96}
+ html:not(.motion-off) .personal-bento .bento-card:active .bento-cue::after{animation:bento-signal .55s ease-out both}
+ @media(hover:hover) and (pointer:fine){
+  html:not(.motion-off) .personal-bento .bento-card:hover::after{scale:1.1}
+  html:not(.motion-off) .personal-bento .bento-card:hover .bento-cue::after{animation:bento-signal .64s cubic-bezier(.19,.68,.28,1) both}
+  html:not(.motion-off) .personal-bento .bento-card:hover:active::after{scale:1.01}
+ }
+}
+@keyframes bento-ignite{0%{transform:scaleX(0);opacity:.82}74%{opacity:.7}100%{transform:scaleX(1);opacity:0}}
+@keyframes bento-horizon{0%,62%,100%{opacity:.64;scale:1 1}72%{opacity:.95;scale:1.12 1}84%{opacity:.58;scale:.76 1}}
+@keyframes bento-circuit{0%,100%{translate:0 0;opacity:.49}35%{translate:-4px -3px;opacity:.9}62%{translate:3px 2px;opacity:.67}}
+@keyframes bento-ink{0%,100%{opacity:.48}40%{opacity:1}66%{opacity:.74}}
+@keyframes bento-ribbon{0%,100%{translate:0 0;opacity:.68}37%{translate:8px 5px;opacity:.44}69%{translate:-9px -6px;opacity:.84}}
+@keyframes bento-tab{0%,60%,100%{transform:scaleX(1);opacity:.78}73%{transform:scaleX(1.65);opacity:1}84%{transform:scaleX(.8);opacity:.6}}
+@keyframes bento-signal{from{translate:-105% 0;opacity:0}20%{opacity:1}to{translate:225% 0;opacity:0}}
+
+/* The particle plane reaches the disclosure icon without intercepting input. */
+.personal-bento{position:relative}
+.bento-mosaic{position:absolute;z-index:2;max-width:none;pointer-events:none}
+.personal-bento[data-bento-fx] .personal-bento-grid{background:transparent;border-color:transparent}
+.personal-bento[data-bento-fx] .bento-card{opacity:var(--bento-solid,0)}
+
+.personal-bento[open][data-bento-fx] > summary.sect-head::after{background-size:11px 1px,1px 11px}
+
+/* The last exhibit on the About page has its own airfield-style nameplate. */
+.personal-bento > summary.sect-head{
+ color:#f6ead0;border-color:#284941;border-inline-start:4px solid #ad643d;
+ background:
+ radial-gradient(#d4be8231 .65px,transparent 1.2px) 0 0 / 5px 5px,
+ linear-gradient(154deg,transparent 52%,#a3ac7624 52% 58%,transparent 58% 64%,#bc854520 64% 75%,transparent 75%),#203d36;
+}
+.personal-bento > summary:is(:hover,:focus-visible){background-color:#294d43}
+.personal-bento > summary:focus-visible{outline-color:#9c5639}
+.bento-panel-label{display:block;color:#f1d395;font:700 clamp(9px,1.12vw,12px)/1.25 var(--mono);letter-spacing:.12em;margin-bottom:.53em}
+.personal-bento > summary.sect-head::before{
+ background:repeating-linear-gradient(115deg,#eccd85 0 2px,transparent 2px 7px,#c87b55 7px 9px,transparent 9px 15px);
+ opacity:.77;
+}
+.personal-bento > summary.sect-head::after{color:#f1d395}
+.personal-bento-grid{border-color:#284941;background:#6b765e}
+.bento-cpu{background-color:#25433a}
+.bento-card h3{font-weight:850}
+.bento-type h3{font-weight:400}
+@media(max-width:480px){
+ .personal-bento > summary.sect-head::before{flex-basis:25px}
+ .bento-panel-label{letter-spacing:.07em}
+}
