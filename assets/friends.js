@@ -45,6 +45,11 @@ window.HooskaiNav.register(({on,observe,cleanup}) => {
       const a = make('a');
       a.href = row.id === 'hooskai' ? list.dataset.home : url.href;
       if (row.id === 'hooskai') a.dataset.route = '';
+      else if (url.origin !== window.location.origin
+        && !['hooskai.top', 'www.hooskai.top'].includes(url.hostname)) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
       const mark = make('span','friend-mark');
       mark.setAttribute('aria-hidden','true');
       mark.append(make('span','friend-initial',row.mark || pick(row.name).slice(0,2)));
