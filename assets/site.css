@@ -162,7 +162,7 @@ html.motion-off::view-transition-group(root),html.motion-off::view-transition-ol
 ::view-transition{pointer-events:none}
 .detail-layout:is(:hover,:focus-within) .plate::before{transform:scale(1.06) translateX(8px)}
 /* Directory sheets */
-@font-face{font-family:Crition;src:url("CritionFont.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Crition;src:url("../fonts/crition/CritionFont-Regular.woff2") format("woff2");font-display:swap}
 .mast nav{gap:clamp(14px,2.2vw,36px)}.mast nav a{white-space:nowrap}
 .directory{max-width:1500px;margin:auto;padding:clamp(27px,5vw,72px) clamp(18px,4.5vw,68px)}
 .friends-head{background:#a33222;color:var(--paper)}.friends-head .page-bands i:first-child{background:var(--ink)}
